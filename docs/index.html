@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Engineering Impact · PostHog</title>
-  <link rel="stylesheet" href="./styles.css?v=20261224122918">
-  <script type="module" src="./dashboard.js?v=20261224122918"></script>
+  <link rel="stylesheet" href="./styles.css?v=20261224123032">
+  <script type="module" src="./dashboard.js?v=20261224123032"></script>
 </head>
 <body>
   <main>
@@ -39,17 +39,17 @@
         <ul class="formulas">
           <li><span class="tex" data-tex="\text{Delivery} = \ln\!\Big(1 + \sum_{\text{shipped PRs}} \big(t \cdot s \cdot a \cdot r + 0.5\,i\big) - 2\,V\Big)"></span>
             <span class="tex sub" data-tex="s = \min\!\big(3,\; 1 + \log_{10}(1 + L/50)\big), \qquad a = \min\!\big(1.6,\; 1 + 0.15\,(A_{\text{PR}} - 1)\big)"></span>
-            <span class="where">Shipped PRs = features, fixes and performance improvements · t = 1 for a feature, 0.8 for a fix or performance improvement · L = lines changed · A<sub>PR</sub> = code areas the PR touches · r = 0.2 if repetitive, else 1 · i = 1 if it closes a linked issue, else 0 · V = number of reverted PRs (these also earn 0)</span></li>
+            <span class="where"><span>Shipped PRs = features, fixes and performance improvements</span><span>t = 1 for a feature, 0.8 for a fix or performance improvement</span><span>L = lines changed</span><span>A<sub>PR</sub> = code areas the PR touches</span><span>r = 0.2 if repetitive, else 1</span><span>i = 1 if it closes a linked issue, else 0</span><span>V = number of reverted PRs (these also earn 0)</span></span></li>
           <li><span class="tex" data-tex="\text{Multiplier} = \ln(1+P) + 0.75\,\ln(1+C) + 0.5\,\ln(1+X)"></span>
             <span class="tex sub" data-tex="C = \sum_{\text{comments}} n \cdot g"></span>
-            <span class="where">P = teammates whose PRs they approved · n = 0.3 for a nitpick, else 1 · g = 0.5 if AI-drafted, else 1 · only comments that were acted on count, at most 3 per PR · X = reviewed PRs outside their main area</span></li>
+            <span class="where"><span>P = teammates whose PRs they approved</span><span>n = 0.3 for a nitpick, else 1</span><span>g = 0.5 if AI-drafted, else 1</span><span>Only comments that were acted on count, at most 3 per PR</span><span>X = reviewed PRs outside their main area</span></span></li>
           <li><span class="tex" data-tex="\text{Breadth} = \ln(1+A) + 0.5\,\ln(1+F) + 0.5\,\ln(1+S)"></span>
-            <span class="where">A = code areas with at least 2 of their PRs · F = PRs touching both frontend and backend · S = PRs touching shared code</span></li>
+            <span class="where"><span>A = code areas with at least 2 of their PRs</span><span>F = PRs touching both frontend and backend</span><span>S = PRs touching shared code</span></span></li>
           <li><span class="tex" data-tex="\text{Code health} = \ln(1+R) + 0.75\,\ln(1+D) + 0.5\,\ln(1+B)"></span>
             <span class="tex sub" data-tex="R = \sum_{\text{refactor PRs}} s"></span>
-            <span class="where">s = size, as in Delivery · D = cleanup PRs (deleted at least 50 lines and at least twice what they added) · B = CI and build changes</span></li>
+            <span class="where"><span>s = size, as in Delivery</span><span>D = cleanup PRs (deleted at least 50 lines and at least twice what they added)</span><span>B = CI and build changes</span></span></li>
           <li><span class="tex" data-tex="\text{Score} = 0.45\,p_{\text{Delivery}} + 0.35\,p_{\text{Multiplier}} + 0.10\,p_{\text{Breadth}} + 0.10\,p_{\text{Code health}}"></span>
-            <span class="where">p = percentile (0–100) among the 125 active engineers · ln(1 + x) means each extra PR or comment adds a little less than the one before</span></li>
+            <span class="where"><span>p = percentile (0–100) among the 125 active engineers</span><span>ln(1 + x) means each extra PR or comment adds a little less than the one before</span></span></li>
         </ul>
       </details>
     </div>

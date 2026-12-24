@@ -148,3 +148,4 @@ summary { cursor: pointer; font-weight: 650; color: var(--ink); }
 .formulas .katex-display > .katex { text-align: left; }
 .formulas .where { display: block; font-size: .78rem; margin-top: 2px; }
 .formulas .tex.sub { font-size: clamp(.58rem, 1.3vw, .85rem); color: var(--muted); margin-top: 2px; }
+.formulas .where > span { display: block; }
