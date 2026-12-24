@@ -225,7 +225,7 @@ function render(report) {
 }
 
 try {
-  const response = await fetch(new URL("./data.json", import.meta.url));
+  const response = await fetch(new URL("./data.json", import.meta.url), { cache: "no-cache" });
   if (!response.ok) throw new Error(`Snapshot request returned HTTP ${response.status}`);
   render(await response.json());
 } catch (error) {
