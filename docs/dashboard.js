@@ -5,6 +5,13 @@ const signals = [
   ["health", "Code health"],
 ];
 
+const descriptions = {
+  delivery: "Features, fixes and performance work that shipped, with larger and wider-reaching PRs counting more and reverted PRs counting against.",
+  multiplier: "Helping others ship: approving teammates' PRs and leaving review comments that led to changes.",
+  breadth: "Working across many parts of the codebase, including frontend + backend and shared code.",
+  health: "Refactors, removing dead code, and fixing CI.",
+};
+
 const byId = (id) => document.getElementById(id);
 const formatDate = (date) => new Intl.DateTimeFormat("en-US", {
   dateStyle: "medium",
@@ -84,20 +91,41 @@ function evidenceGroup(heading, examples, sample) {
   return group;
 }
 
-function renderEvidence(report, engineer, score) {
+function scoreTable(engineer, score, weights) {
+  const table = element("table", undefined, "score-table");
+  const head = element("tr");
+  for (const text of ["Signal", "Standing (0–100)", "Weight", "Points"]) head.append(element("th", text));
+  table.append(element("thead"), element("tbody"), element("tfoot"));
+  table.tHead.append(head);
+  for (const [key, label] of signals) {
+    const { percentile, inputs } = engineer.signals[key];
+    const row = element("tr", undefined, key);
+    const name = element("td");
+    name.append(element("strong", label), element("span", inputs, "inputs-detail"));
+    row.append(
+      name,
+      element("td", String(percentile)),
+      element("td", `× ${Math.round(weights[key] * 100)}%`),
+      element("td", (percentile * weights[key]).toFixed(1)),
+    );
+    table.tBodies[0].append(row);
+  }
+  const total = element("tr");
+  const label = element("td", "Score");
+  label.colSpan = 3;
+  total.append(label, element("td", score.toFixed(1)));
+  table.tFoot.append(total);
+  return table;
+}
+
+function renderEvidence(report, engineer, score, weights) {
   const title = element("h2", engineer.name);
   title.id = "evidence-title";
   const reverts = `${engineer.revertedPrs} reverted ${engineer.revertedPrs === 1 ? "PR" : "PRs"}`;
   const tags = element("div", undefined, "tags");
   for (const area of engineer.areas) tags.append(element("span", area, "tag"));
   const inputs = element("div", undefined, "evidence-group");
-  const list = element("ul", undefined, "inputs");
-  for (const [key, label] of signals) {
-    const item = element("li", undefined, key);
-    item.append(element("strong", label), document.createTextNode(engineer.signals[key].inputs));
-    list.append(item);
-  }
-  inputs.append(element("h3", "Score inputs"), list);
+  inputs.append(element("h3", "Score breakdown"), scoreTable(engineer, score, weights));
   const who = element("div");
   who.append(title, element("p", `@${engineer.login} · ${engineer.weeksActive} weeks active · ${reverts}`, "context"));
   const head = element("div", undefined, "evidence-head");
@@ -131,29 +159,20 @@ function render(report) {
     if (missingDates) gaps.push("some dates are missing");
     if (truncated) gaps.push(truncated === 1 ? "1 PR has incomplete records" : `${truncated} PRs have incomplete records`);
     coverage.textContent = `Partial results: ${gaps.join("; ")}. Rankings may change.`;
-    const detail = byId("coverage-detail");
-    detail.textContent = report.coverageDetail ?? report.coverage;
-    detail.hidden = false;
   } else {
     coverage.textContent = report.sample ? "" : report.coverage;
-    if (report.coverageDetail) {
-      byId("coverage-detail").textContent = `Data: ${report.coverageDetail}`;
-      byId("coverage-detail").hidden = false;
-    }
   }
-  byId("cohort").textContent = `Compared against ${report.cohortSize} engineers with ≥10 merged PRs or PostHog org membership. Bots are excluded; bot-authored PRs are credited to their human co-author.`;
+  byId("cohort").textContent = `Compared against ${report.cohortSize} active PostHog engineers. Bots are excluded.`;
   const weights = report.scoreWeights ?? Object.fromEntries(signals.map(([key]) => [key, 1 / signals.length]));
   const weightTotal = signals.reduce((sum, [key]) => sum + weights[key], 0);
+  const shares = Object.fromEntries(signals.map(([key]) => [key, weights[key] / weightTotal]));
   const pct = (key) => `${Math.round((100 * weights[key]) / weightTotal)}%`;
   for (const [key, label] of signals) {
     const item = element("li");
-    item.append(element("strong", `${label} (${pct(key)}): `), document.createTextNode(report.method[key]));
+    item.append(element("strong", `${label} (${pct(key)}): `), document.createTextNode(descriptions[key]));
     byId("method").append(item);
   }
-  const formula = signals.map(([key, label]) => `${pct(key)} ${label}`).join(" + ");
-  byId("score-formula").textContent = `Score = ${formula} (each a 0–100 percentile vs. the cohort)`;
-  byId("weighting").textContent = "Each signal is a percentile rank within the cohort (counts are log-damped so volume alone can't dominate). Hover a bar for the raw counts behind it.";
-  byId("stability").textContent = report.stability?.summary ?? "";
+  byId("weighting").textContent = `Standing (0–100) = the share of the ${report.cohortSize} engineers someone ranks above on that signal, so 90 means better than 90% of them and 100 means #1. Score = each standing × its weight, added up.`;
 
   const entries = report.engineers.map((engineer) => {
     const total = signals.reduce((sum, [key]) => {
@@ -169,7 +188,7 @@ function render(report) {
 
   const buttons = [];
   function select(index) {
-    renderEvidence(report, entries[index].engineer, entries[index].score);
+    renderEvidence(report, entries[index].engineer, entries[index].score, shares);
     buttons.forEach((button, i) => button.setAttribute("aria-pressed", String(i === index)));
   }
   for (const [index, { engineer, score }] of entries.entries()) {
@@ -186,7 +205,7 @@ function render(report) {
     for (const [key, label] of signals) {
       const { percentile, inputs } = engineer.signals[key];
       const metric = element("span", undefined, `signal ${key}`);
-      metric.title = `${label} percentile: ${percentile}. ${inputs}`;
+      metric.title = `${label} standing ${percentile}: ${percentile >= 100 ? "ranked #1" : `better than ${percentile}% of engineers`}. ${inputs}`;
       const track = element("span", undefined, "track");
       track.setAttribute("aria-hidden", "true");
       const fill = element("span", undefined, "fill");
