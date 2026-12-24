@@ -12,6 +12,7 @@ const descriptions = {
   health: "Refactors, removing dead code, and fixing CI.",
 };
 
+const ordinal = (n) => `${n}${[11, 12, 13].includes(n % 100) ? "th" : ["th", "st", "nd", "rd"][n % 10] ?? "th"}`;
 const byId = (id) => document.getElementById(id);
 const formatDate = (date) => new Intl.DateTimeFormat("en-US", {
   dateStyle: "medium",
@@ -205,7 +206,7 @@ function render(report) {
     for (const [key, label] of signals) {
       const { percentile, inputs } = engineer.signals[key];
       const metric = element("span", undefined, `signal ${key}`);
-      metric.title = `${label}: ${percentile}th percentile (${percentile >= 100 ? "ranked #1" : `better than ${percentile}% of engineers`}). ${inputs}`;
+      metric.title = `${label}: ${ordinal(percentile)} percentile (${percentile >= 100 ? "ranked #1" : `better than ${percentile}% of engineers`}). ${inputs}`;
       const track = element("span", undefined, "track");
       track.setAttribute("aria-hidden", "true");
       const fill = element("span", undefined, "fill");
