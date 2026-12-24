@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Engineering Impact · PostHog</title>
-  <link rel="stylesheet" href="./styles.css?v=20261224123253">
-  <script type="module" src="./dashboard.js?v=20261224123253"></script>
+  <link rel="stylesheet" href="./styles.css?v=20261224123610">
+  <script type="module" src="./dashboard.js?v=20261224123610"></script>
 </head>
 <body>
   <main>
@@ -46,8 +46,8 @@
           <li><span class="tex" data-tex="\text{Breadth} = \ln(1+A) + 0.5\,\ln(1+F) + 0.5\,\ln(1+S)"></span>
             <span class="where"><span>A = number of code areas where they merged at least 2 PRs (a code area is a top-level folder, or a folder under products/, services/ or packages/; docs, CI and tooling folders don't count)</span><span>F = number of their PRs touching both frontend and backend</span><span>S = number of their PRs touching shared code (frontend/src/lib, posthog/models, common)</span></span></li>
           <li><span class="tex" data-tex="\text{Code health} = \ln(1+R) + 0.75\,\ln(1+D) + 0.5\,\ln(1+B)"></span>
-            <span class="tex sub" data-tex="R = \sum_{\text{refactor PRs}} s"></span>
-            <span class="where"><span>R = sum of s over their refactor PRs, so bigger refactors count more</span><span>s = size factor, as in Delivery</span><span>D = number of cleanup PRs (removed at least 50 lines, and at least twice as many as added)</span><span>B = number of CI and build changes</span></span></li>
+            <span class="tex sub" data-tex="R = \sum_{\text{refactor PRs}} s, \qquad s = \min\!\big(3,\; 1 + \log_{10}(1 + L/50)\big)"></span>
+            <span class="where"><span>R = sum of s over their refactor PRs, so bigger refactors count more</span><span>s = size of each refactor PR (1 for a tiny PR, up to 3 for a very large one)</span><span>L = number of lines changed in that PR (added + removed)</span><span>D = number of cleanup PRs (removed at least 50 lines, and at least twice as many as added)</span><span>B = number of CI and build changes</span></span></li>
           <li><span class="tex" data-tex="\text{Score} = 0.45\,p_{\text{Delivery}} + 0.35\,p_{\text{Multiplier}} + 0.10\,p_{\text{Breadth}} + 0.10\,p_{\text{Code health}}"></span>
             <span class="where"><span>p = percentile (0–100) among the 125 active engineers</span><span>ln(1 + x) = each extra PR or comment adds a little less than the one before</span></span></li>
         </ul>
