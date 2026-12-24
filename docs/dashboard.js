@@ -94,7 +94,7 @@ function evidenceGroup(heading, examples, sample) {
 function scoreTable(engineer, score, weights) {
   const table = element("table", undefined, "score-table");
   const head = element("tr");
-  for (const text of ["Signal", "Standing (0–100)", "Weight", "Points"]) head.append(element("th", text));
+  for (const text of ["Signal", "Percentile", "Weight", "Points"]) head.append(element("th", text));
   table.append(element("thead"), element("tbody"), element("tfoot"));
   table.tHead.append(head);
   for (const [key, label] of signals) {
@@ -172,7 +172,7 @@ function render(report) {
     item.append(element("strong", `${label} (${pct(key)}): `), document.createTextNode(descriptions[key]));
     byId("method").append(item);
   }
-  byId("weighting").textContent = `Standing (0–100) = the share of the ${report.cohortSize} engineers someone ranks above on that signal, so 90 means better than 90% of them and 100 means #1. Score = each standing × its weight, added up.`;
+  byId("weighting").textContent = `Percentile = where someone ranks among the ${report.cohortSize} engineers on that signal. 90th percentile means they did better than 90% of them; 100 means #1. Score = each percentile × its weight, added up (e.g. 98 × 45% = 44.1 points).`;
 
   const entries = report.engineers.map((engineer) => {
     const total = signals.reduce((sum, [key]) => {
@@ -205,7 +205,7 @@ function render(report) {
     for (const [key, label] of signals) {
       const { percentile, inputs } = engineer.signals[key];
       const metric = element("span", undefined, `signal ${key}`);
-      metric.title = `${label} standing ${percentile}: ${percentile >= 100 ? "ranked #1" : `better than ${percentile}% of engineers`}. ${inputs}`;
+      metric.title = `${label}: ${percentile}th percentile (${percentile >= 100 ? "ranked #1" : `better than ${percentile}% of engineers`}). ${inputs}`;
       const track = element("span", undefined, "track");
       track.setAttribute("aria-hidden", "true");
       const fill = element("span", undefined, "fill");
