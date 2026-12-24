@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Engineering Impact · PostHog</title>
+  <link rel="stylesheet" href="./styles.css">
+  <script type="module" src="./dashboard.js"></script>
+</head>
+<body>
+  <main>
+    <header>
+      <div class="masthead">
+        <p class="eyebrow">Engineering impact / Repository report</p>
+        <span id="sample" class="badge" hidden>Sample data</span>
+      </div>
+      <h1>Who moved PostHog forward?</h1>
+      <p id="scope" class="scope"></p>
+      <p id="coverage" class="coverage" role="status">Loading the dashboard…</p>
+    </header>
+    <div id="report" hidden>
+      <div class="dashboard">
+        <section aria-labelledby="ranking-title">
+          <div class="section-heading">
+            <h2 id="ranking-title">Impact ranking</h2>
+            <span>Score = mean of four percentiles</span>
+          </div>
+          <ol id="ranking"></ol>
+        </section>
+        <section id="evidence" class="evidence" aria-labelledby="evidence-title"></section>
+      </div>
+      <details>
+        <summary>How scoring works</summary>
+        <p id="cohort"></p>
+        <ul id="method"></ul>
+        <p>Each signal is converted to a percentile within the comparison cohort. The overall score weights the four percentiles equally (25% each); it is not itself a percentile.</p>
+        <p>Eligible bot-authored PRs are credited to the first identified human co-author; unattributed bot PRs and bot reviews are excluded. This report covers one repository. GitHub activity is a proxy for impact, not a performance review.</p>
+      </details>
+    </div>
+    <noscript>This report needs JavaScript to display its precomputed data.</noscript>
+  </main>
+</body>
+</html>

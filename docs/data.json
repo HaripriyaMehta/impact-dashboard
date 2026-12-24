@@ -1,0 +1,120 @@
+{
+  "sample": true,
+  "repository": "PostHog/posthog",
+  "start": "2026-09-25",
+  "end": "2026-12-24",
+  "generatedAt": "2026-12-24T00:00:00Z",
+  "coverage": "Demo only: all engineers, scores and examples are fictional. Real PR, file and review coverage has not been measured.",
+  "cohortSize": 80,
+  "method": {
+    "delivery": "Weight feature and fix PRs, add a small linked-issue bonus, and subtract a penalty for reverts.",
+    "breadth": "Combine distinct areas changed, frontend/backend changes, and changes to shared code.",
+    "multiplier": "Combine distinct authors unblocked by human approval, substantive review threads with follow-up (capped per PR), and reviews outside the engineer's home area.",
+    "health": "Combine refactors, deletion-heavy cleanup (excluding generated files) and CI fixes."
+  },
+  "engineers": [
+    {
+      "login": "demo-jordan",
+      "name": "Jordan Vale",
+      "summary": "Improved replay reliability and helped unblock 28 other PR authors.",
+      "weeksActive": 12,
+      "revertedPrs": 1,
+      "areas": ["Session replay", "Frontend", "Shared libraries"],
+      "signals": {
+        "delivery": {"percentile": 98, "inputs": "24 feature PRs, 17 fixes, 3 linked issues, 1 revert"},
+        "breadth": {"percentile": 91, "inputs": "6 areas, 7 frontend/backend PRs, 9 shared-code PRs"},
+        "multiplier": {"percentile": 97, "inputs": "28 authors unblocked, 12 substantive threads, 19 cross-area reviews"},
+        "health": {"percentile": 90, "inputs": "6 refactors, 4 cleanup PRs, 2 CI fixes"}
+      },
+      "mergedExamples": [
+        {"title": "Keep replay uploads intact on reconnect", "area": "Session replay", "note": "Preserved queued chunks when a connection dropped."},
+        {"title": "Share retry rules between replay clients", "area": "Shared libraries", "note": "Replaced duplicated retry logic with a shared policy.", "botAuthor": "demo-assistant[bot]"}
+      ],
+      "reviewExamples": [
+        {"title": "Change how replay jobs are acknowledged", "area": "Session replay", "note": "Flagged a duplicate-acknowledgment case; the author added a regression test."},
+        {"title": "Roll out replay upload timeouts", "area": "Frontend", "note": "Approved the staged rollout after the author added a fallback."}
+      ]
+    },
+    {
+      "login": "demo-priya",
+      "name": "Priya Reed",
+      "summary": "Made feature flag rollouts safer and shipped fixes spanning seven areas.",
+      "weeksActive": 13,
+      "revertedPrs": 0,
+      "areas": ["Feature flags", "Backend", "Frontend"],
+      "signals": {
+        "delivery": {"percentile": 96, "inputs": "22 feature PRs, 18 fixes, 2 linked issues, 0 reverts"},
+        "breadth": {"percentile": 95, "inputs": "7 areas, 10 frontend/backend PRs, 6 shared-code PRs"},
+        "multiplier": {"percentile": 86, "inputs": "19 authors unblocked, 8 substantive threads, 10 cross-area reviews"},
+        "health": {"percentile": 91, "inputs": "5 refactors, 5 cleanup PRs, 3 CI fixes"}
+      },
+      "mergedExamples": [
+        {"title": "Validate rollout rules before saving", "area": "Feature flags", "note": "Caught inconsistent flag conditions before rollout."},
+        {"title": "Reuse typed flag defaults in the editor", "area": "Frontend", "note": "Made the preview and evaluation paths use the same defaults."}
+      ],
+      "reviewExamples": [
+        {"title": "Cache feature flag evaluations", "area": "Backend", "note": "Called out stale reads; the author added invalidation for rule changes."}
+      ]
+    },
+    {
+      "login": "demo-elena",
+      "name": "Elena Frost",
+      "summary": "Removed duplicated analytics logic and unblocked authors across product areas.",
+      "weeksActive": 11,
+      "revertedPrs": 1,
+      "areas": ["Product analytics", "Backend", "Shared libraries"],
+      "signals": {
+        "delivery": {"percentile": 85, "inputs": "13 feature PRs, 13 fixes, 1 linked issue, 1 revert"},
+        "breadth": {"percentile": 88, "inputs": "5 areas, 6 frontend/backend PRs, 7 shared-code PRs"},
+        "multiplier": {"percentile": 94, "inputs": "25 authors unblocked, 11 substantive threads, 18 cross-area reviews"},
+        "health": {"percentile": 98, "inputs": "10 refactors, 8 cleanup PRs, 3 CI fixes"}
+      },
+      "mergedExamples": [
+        {"title": "Remove the legacy breakdown pipeline", "area": "Product analytics", "note": "Retired a duplicate execution path after behavior was consolidated."}
+      ],
+      "reviewExamples": [
+        {"title": "Apply sampling to large insights", "area": "Product analytics", "note": "Asked for an empty-cohort test, which the author added before merge."}
+      ]
+    },
+    {
+      "login": "demo-morgan",
+      "name": "Morgan Lake",
+      "summary": "Improved ingestion retries and worked across eight areas.",
+      "weeksActive": 12,
+      "revertedPrs": 2,
+      "areas": ["Ingestion", "Rust", "Backend"],
+      "signals": {
+        "delivery": {"percentile": 92, "inputs": "19 feature PRs, 16 fixes, 1 linked issue, 2 reverts"},
+        "breadth": {"percentile": 98, "inputs": "8 areas, 8 frontend/backend PRs, 12 shared-code PRs"},
+        "multiplier": {"percentile": 83, "inputs": "17 authors unblocked, 7 substantive threads, 9 cross-area reviews"},
+        "health": {"percentile": 86, "inputs": "4 refactors, 5 cleanup PRs, 1 CI fix"}
+      },
+      "mergedExamples": [
+        {"title": "Retry transient ingestion failures", "area": "Ingestion", "note": "Separated retryable queue errors from invalid payloads."}
+      ],
+      "reviewExamples": [
+        {"title": "Batch queue acknowledgments", "area": "Rust", "note": "Approved after the author verified partial-batch failure handling."}
+      ]
+    },
+    {
+      "login": "demo-casey",
+      "name": "Casey Quinn",
+      "summary": "Hardened CI and helped unblock 23 other PR authors.",
+      "weeksActive": 10,
+      "revertedPrs": 0,
+      "areas": ["CI", "Frontend", "Shared libraries"],
+      "signals": {
+        "delivery": {"percentile": 80, "inputs": "10 feature PRs, 13 fixes, 0 linked issues, 0 reverts"},
+        "breadth": {"percentile": 84, "inputs": "4 areas, 5 frontend/backend PRs, 6 shared-code PRs"},
+        "multiplier": {"percentile": 92, "inputs": "23 authors unblocked, 10 substantive threads, 16 cross-area reviews"},
+        "health": {"percentile": 96, "inputs": "7 refactors, 6 cleanup PRs, 6 CI fixes"}
+      },
+      "mergedExamples": [
+        {"title": "Isolate flaky browser test retries", "area": "CI", "note": "Kept retries targeted instead of re-running the entire suite."}
+      ],
+      "reviewExamples": [
+        {"title": "Parallelize frontend test shards", "area": "CI", "note": "Identified a shared fixture conflict; the author isolated each shard."}
+      ]
+    }
+  ]
+}
