@@ -139,3 +139,11 @@ summary { cursor: pointer; font-weight: 650; color: var(--ink); }
 .score-table .breadth { --c: var(--breadth); }
 .score-table .multiplier { --c: var(--multiplier); }
 .score-table .health { --c: var(--health); }
+
+.formula-title { margin: 14px 0 6px; font-size: .9rem; color: var(--ink, inherit); }
+.formulas { list-style: none; padding-left: 0 !important; }
+.formulas li { margin-bottom: 12px; }
+.formulas .tex { display: block; overflow-x: auto; color: var(--ink); font-size: .95rem; }
+.formulas .katex-display { margin: 0; text-align: left; }
+.formulas .katex-display > .katex { text-align: left; }
+.formulas .where { display: block; font-size: .78rem; margin-top: 2px; }

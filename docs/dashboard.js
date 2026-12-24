@@ -136,8 +136,8 @@ function renderEvidence(report, engineer, score, weights) {
   const children = [
     head,
     tags,
-    evidenceGroup("Merged PRs", engineer.mergedExamples, report.sample),
-    evidenceGroup("Reviews", engineer.reviewExamples, report.sample),
+    evidenceGroup("Top merged PRs", engineer.mergedExamples, report.sample),
+    evidenceGroup("Top reviews", engineer.reviewExamples, report.sample),
   ];
   if (!report.sample) {
     const links = element("div", undefined, "links");
@@ -226,6 +226,22 @@ function render(report) {
   select(0);
   byId("report").hidden = false;
 }
+
+// KaTeX is only needed inside "How scoring works", so load it when that section is first opened.
+const KATEX = "https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/";
+document.querySelector("details.methodology")?.addEventListener("toggle", async (event) => {
+  if (!event.target.open || event.target.dataset.texReady) return;
+  event.target.dataset.texReady = "1";
+  const formulas = [...event.target.querySelectorAll(".tex")];
+  try {
+    const css = Object.assign(document.createElement("link"), { rel: "stylesheet", href: `${KATEX}katex.min.css` });
+    document.head.append(css);
+    const { default: katex } = await import(`${KATEX}katex.mjs`);
+    for (const node of formulas) katex.render(node.dataset.tex, node, { throwOnError: false, displayMode: true });
+  } catch {
+    for (const node of formulas) node.textContent = node.dataset.tex;
+  }
+});
 
 try {
   const response = await fetch(new URL("./data.json", import.meta.url), { cache: "no-cache" });
