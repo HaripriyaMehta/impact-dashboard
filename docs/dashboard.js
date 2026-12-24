@@ -173,7 +173,7 @@ function render(report) {
     item.append(element("strong", `${label} (${pct(key)}): `), document.createTextNode(descriptions[key]));
     byId("method").append(item);
   }
-  byId("weighting").textContent = `Percentile = where someone ranks among the ${report.cohortSize} engineers on that signal. 90th percentile means they did better than 90% of them; 100 means #1. Score = each percentile × its weight, added up (e.g. 98 × 45% = 44.1 points).`;
+  byId("weighting").textContent = `Percentile = where someone ranks among the ${report.cohortSize} engineers on that signal. 90th percentile = in the top 10%; 100 = ranked #1. Score = each percentile × its weight, added up (e.g. 98 × 45% = 44.1 points).`;
 
   const entries = report.engineers.map((engineer) => {
     const total = signals.reduce((sum, [key]) => {
@@ -206,7 +206,7 @@ function render(report) {
     for (const [key, label] of signals) {
       const { percentile, inputs } = engineer.signals[key];
       const metric = element("span", undefined, `signal ${key}`);
-      metric.title = `${label}: ${ordinal(percentile)} percentile (${percentile >= 100 ? "ranked #1" : `better than ${percentile}% of engineers`}). ${inputs}`;
+      metric.title = `${label}: ${ordinal(percentile)} percentile (${percentile >= 100 ? "ranked #1" : `top ${100-percentile}% of engineers`}). ${inputs}`;
       const track = element("span", undefined, "track");
       track.setAttribute("aria-hidden", "true");
       const fill = element("span", undefined, "fill");
