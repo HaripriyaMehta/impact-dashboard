@@ -9,7 +9,7 @@ const descriptions = {
   delivery: "Features, fixes and performance work that shipped, with larger and wider-reaching PRs counting more and reverted PRs counting against.",
   multiplier: "Helping others ship: approving teammates' PRs and leaving review comments that led to changes.",
   breadth: "Working across many parts of the codebase, including frontend + backend and shared code.",
-  health: "Refactors, removing dead code, and fixing CI.",
+  health: "Refactors, removing dead code, and CI and build changes.",
 };
 
 const ordinal = (n) => `${n}${[11, 12, 13].includes(n % 100) ? "th" : ["th", "st", "nd", "rd"][n % 10] ?? "th"}`;
