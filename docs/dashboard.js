@@ -58,7 +58,9 @@ function githubLink(label, href) {
 
 function searchUrl(report, qualifier, login) {
   const url = new URL(`/${report.repository}/pulls`, "https://github.com");
-  url.searchParams.set("q", `is:pr is:merged ${qualifier}:${login} merged:${report.start}..${report.end}`);
+  // reviewed-by also matches comments on one's own PRs, so exclude those.
+  const exclude = qualifier === "reviewed-by" ? ` -author:${login}` : "";
+  url.searchParams.set("q", `is:pr is:merged ${qualifier}:${login}${exclude} merged:${report.start}..${report.end}`);
   return url.href;
 }
 
@@ -141,7 +143,7 @@ function renderEvidence(report, engineer, score, weights) {
     const links = element("div", undefined, "links");
     links.append(
       githubLink("Search merged PRs ↗", searchUrl(report, "author", engineer.login)),
-      githubLink("Search reviewed PRs ↗", searchUrl(report, "reviewed-by", engineer.login)),
+      githubLink("Search PRs they reviewed ↗", searchUrl(report, "reviewed-by", engineer.login)),
     );
     children.push(links);
   }
