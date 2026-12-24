@@ -165,7 +165,7 @@ function render(report) {
   } else {
     coverage.textContent = report.sample ? "" : report.coverage;
   }
-  byId("cohort").textContent = `Compared against ${report.cohortSize} active PostHog engineers. Bots aren't ranked; PRs a bot opened with an engineer as co-author count for that engineer.`;
+  byId("cohort").textContent = `Compared against ${report.cohortSize} active PostHog engineers.`;
   const weights = report.scoreWeights ?? Object.fromEntries(signals.map(([key]) => [key, 1 / signals.length]));
   const weightTotal = signals.reduce((sum, [key]) => sum + weights[key], 0);
   const shares = Object.fromEntries(signals.map(([key]) => [key, weights[key] / weightTotal]));
