@@ -18,6 +18,22 @@ function element(tag, text, className) {
   return node;
 }
 
+function initials(name) {
+  return name.split(/\s+/).filter(Boolean).slice(0, 2).map((part) => part[0].toUpperCase()).join("");
+}
+
+function avatar(name, large) {
+  const node = element("span", initials(name), large ? "avatar large" : "avatar");
+  node.setAttribute("aria-hidden", "true");
+  return node;
+}
+
+function scoreNode(score) {
+  const node = element("span", score.toFixed(1), "score");
+  node.append(element("small", "/100"));
+  return node;
+}
+
 function githubUrl(href) {
   const url = new URL(href);
   if (url.origin !== "https://github.com") throw new Error("Expected a GitHub evidence URL");
@@ -50,7 +66,7 @@ function evidenceGroup(heading, examples, sample) {
     const item = element("li");
     const label = element("div", undefined, "example-title");
     label.append(sample ? element("span", title) : githubLink(title, url));
-    label.append(document.createTextNode(` · ${area}`));
+    label.append(element("span", ` · ${area}`, "area"));
     item.append(label, element("p", botAuthor ? `${note} Authored by ${botAuthor}.` : note, "example-note"));
     list.append(item);
   }
@@ -58,7 +74,7 @@ function evidenceGroup(heading, examples, sample) {
   return group;
 }
 
-function renderEvidence(report, engineer) {
+function renderEvidence(report, engineer, score) {
   const title = element("h2", engineer.name);
   title.id = "evidence-title";
   const reverts = `${engineer.revertedPrs} reverted ${engineer.revertedPrs === 1 ? "PR" : "PRs"}`;
@@ -67,14 +83,17 @@ function renderEvidence(report, engineer) {
   const inputs = element("div", undefined, "evidence-group");
   const list = element("ul", undefined, "inputs");
   for (const [key, label] of signals) {
-    const item = element("li");
-    item.append(element("strong", `${label}: `), document.createTextNode(engineer.signals[key].inputs));
+    const item = element("li", undefined, key);
+    item.append(element("strong", label), document.createTextNode(engineer.signals[key].inputs));
     list.append(item);
   }
   inputs.append(element("h3", "What went into the score"), list);
+  const who = element("div");
+  who.append(title, element("p", `@${engineer.login} · ${engineer.weeksActive} weeks active · ${reverts}`, "context"));
+  const head = element("div", undefined, "evidence-head");
+  head.append(avatar(engineer.name, true), who, scoreNode(score));
   const children = [
-    title,
-    element("p", `@${engineer.login} · ${engineer.weeksActive} weeks active · ${reverts}`, "context"),
+    head,
     tags,
     evidenceGroup("Merged work", engineer.mergedExamples, report.sample),
     evidenceGroup("Review impact", engineer.reviewExamples, report.sample),
@@ -113,7 +132,7 @@ function render(report) {
 
   const buttons = [];
   function select(index) {
-    renderEvidence(report, entries[index].engineer);
+    renderEvidence(report, entries[index].engineer, entries[index].score);
     buttons.forEach((button, i) => button.setAttribute("aria-pressed", String(i === index)));
   }
   for (const [index, { engineer, score }] of entries.entries()) {
@@ -125,11 +144,11 @@ function render(report) {
     button.setAttribute("aria-controls", "evidence");
     button.addEventListener("click", () => select(index));
     const identity = element("span", undefined, "identity");
-    identity.append(element("span", `#${index + 1}`, "rank"), element("strong", engineer.name), element("span", score.toFixed(1), "score"));
+    identity.append(element("span", `#${index + 1}`, "rank"), avatar(engineer.name), element("strong", engineer.name), scoreNode(score));
     const bars = element("span", undefined, "signals");
     for (const [key, label] of signals) {
       const { percentile, inputs } = engineer.signals[key];
-      const metric = element("span", undefined, "signal");
+      const metric = element("span", undefined, `signal ${key}`);
       metric.title = `${label} percentile: ${percentile}. ${inputs}`;
       const track = element("span", undefined, "track");
       track.setAttribute("aria-hidden", "true");
