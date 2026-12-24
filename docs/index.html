@@ -11,10 +11,10 @@
   <main>
     <header>
       <div class="masthead">
-        <p class="eyebrow">Engineering impact / Repository report</p>
-        <span id="sample" class="badge" hidden>Sample data</span>
+        <p class="eyebrow">PostHog</p>
+        <span id="sample" class="badge" hidden>Preview</span>
       </div>
-      <h1>Who moved PostHog forward?</h1>
+      <h1>Engineering impact</h1>
       <p id="scope" class="scope"></p>
       <p id="coverage" class="coverage" role="status">Loading the dashboard…</p>
     </header>
@@ -22,22 +22,24 @@
       <div class="dashboard">
         <section aria-labelledby="ranking-title">
           <div class="section-heading">
-            <h2 id="ranking-title">Impact ranking</h2>
-            <span>Score = mean of four percentiles</span>
+            <h2 id="ranking-title">Top contributors</h2>
+            <span id="score-formula"></span>
           </div>
           <ol id="ranking"></ol>
+          <p id="stability" class="stability"></p>
         </section>
         <section id="evidence" class="evidence" aria-labelledby="evidence-title"></section>
       </div>
-      <details>
+      <details class="methodology">
         <summary>How scoring works</summary>
-        <p id="cohort"></p>
+        <p>Impact = shipping useful changes, helping teammates ship, working across the codebase, and keeping it maintainable. Not lines of code or commit counts.</p>
         <ul id="method"></ul>
-        <p>Each signal is converted to a percentile within the comparison cohort. The overall score weights the four percentiles equally (25% each); it is not itself a percentile.</p>
-        <p>Eligible bot-authored PRs are credited to the first identified human co-author; unattributed bot PRs and bot reviews are excluded. This report covers one repository. GitHub activity is a proxy for impact, not a performance review.</p>
+        <p id="weighting"></p>
+        <p id="cohort"></p>
+        <p id="coverage-detail" class="fine" hidden></p>
       </details>
     </div>
-    <noscript>This report needs JavaScript to display its precomputed data.</noscript>
+    <noscript>Enable JavaScript to view the rankings.</noscript>
   </main>
 </body>
 </html>

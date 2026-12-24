@@ -1,7 +1,7 @@
 const signals = [
   ["delivery", "Delivery"],
-  ["breadth", "Breadth"],
   ["multiplier", "Multiplier"],
+  ["breadth", "Breadth"],
   ["health", "Code health"],
 ];
 
@@ -58,19 +58,29 @@ function evidenceGroup(heading, examples, sample) {
   const group = element("div", undefined, "evidence-group");
   group.append(element("h3", heading));
   if (!examples.length) {
-    group.append(element("p", "No representative examples available.", "example-note"));
+    group.append(element("p", "No examples found.", "example-note"));
     return group;
   }
   const list = element("ul", undefined, "examples");
-  for (const { title, url, area, note, botAuthor } of examples) {
+  for (const [index, { title, url, area, note, botAuthor }] of examples.entries()) {
     const item = element("li");
     const label = element("div", undefined, "example-title");
     label.append(sample ? element("span", title) : githubLink(title, url));
     label.append(element("span", ` · ${area}`, "area"));
     item.append(label, element("p", botAuthor ? `${note} Authored by ${botAuthor}.` : note, "example-note"));
+    if (index === 0) {
+      const featured = element("ul", undefined, "examples");
+      featured.append(item);
+      group.append(featured);
+      continue;
+    }
     list.append(item);
   }
-  group.append(list);
+  if (examples.length > 1) {
+    const more = element("details", undefined, "more-evidence");
+    more.append(element("summary", `${examples.length - 1} more`), list);
+    group.append(more);
+  }
   return group;
 }
 
@@ -87,7 +97,7 @@ function renderEvidence(report, engineer, score) {
     item.append(element("strong", label), document.createTextNode(engineer.signals[key].inputs));
     list.append(item);
   }
-  inputs.append(element("h3", "What went into the score"), list);
+  inputs.append(element("h3", "Score inputs"), list);
   const who = element("div");
   who.append(title, element("p", `@${engineer.login} · ${engineer.weeksActive} weeks active · ${reverts}`, "context"));
   const head = element("div", undefined, "evidence-head");
@@ -95,8 +105,8 @@ function renderEvidence(report, engineer, score) {
   const children = [
     head,
     tags,
-    evidenceGroup("Merged work", engineer.mergedExamples, report.sample),
-    evidenceGroup("Review impact", engineer.reviewExamples, report.sample),
+    evidenceGroup("Merged PRs", engineer.mergedExamples, report.sample),
+    evidenceGroup("Reviews", engineer.reviewExamples, report.sample),
   ];
   if (!report.sample) {
     const links = element("div", undefined, "links");
@@ -112,11 +122,38 @@ function renderEvidence(report, engineer, score) {
 function render(report) {
   byId("sample").hidden = !report.sample;
   byId("scope").textContent = `${report.repository} · ${formatDate(report.start)} – ${formatDate(report.end)} (UTC) · Snapshot ${formatDate(report.generatedAt)}`;
-  byId("coverage").textContent = report.coverage;
-  byId("cohort").textContent = `Comparison cohort: ${report.cohortSize} eligible human contributors. Eligibility: at least 10 credited merged PRs in the window, or a GitHub MEMBER/COLLABORATOR association.`;
-  for (const [key, label] of signals) {
-    byId("method").append(element("li", `${label}: ${report.method[key]}`));
+  const coverage = byId("coverage");
+  coverage.hidden = report.sample;
+  const missingDates = report.meta?.missingDays?.length || report.meta?.fetchWindows?.missing?.length;
+  const truncated = report.meta?.prs?.stillTruncated;
+  if (!report.sample && (missingDates || truncated)) {
+    const gaps = [];
+    if (missingDates) gaps.push("some dates are missing");
+    if (truncated) gaps.push(truncated === 1 ? "1 PR has incomplete records" : `${truncated} PRs have incomplete records`);
+    coverage.textContent = `Partial results: ${gaps.join("; ")}. Rankings may change.`;
+    const detail = byId("coverage-detail");
+    detail.textContent = report.coverageDetail ?? report.coverage;
+    detail.hidden = false;
+  } else {
+    coverage.textContent = report.sample ? "" : report.coverage;
+    if (report.coverageDetail) {
+      byId("coverage-detail").textContent = `Data: ${report.coverageDetail}`;
+      byId("coverage-detail").hidden = false;
+    }
   }
+  byId("cohort").textContent = `Compared against ${report.cohortSize} engineers with ≥10 merged PRs or PostHog org membership. Bots are excluded; bot-authored PRs are credited to their human co-author.`;
+  const weights = report.scoreWeights ?? Object.fromEntries(signals.map(([key]) => [key, 1 / signals.length]));
+  const weightTotal = signals.reduce((sum, [key]) => sum + weights[key], 0);
+  const pct = (key) => `${Math.round((100 * weights[key]) / weightTotal)}%`;
+  for (const [key, label] of signals) {
+    const item = element("li");
+    item.append(element("strong", `${label} (${pct(key)}): `), document.createTextNode(report.method[key]));
+    byId("method").append(item);
+  }
+  const formula = signals.map(([key, label]) => `${pct(key)} ${label}`).join(" + ");
+  byId("score-formula").textContent = `Score = ${formula} (each a 0–100 percentile vs. the cohort)`;
+  byId("weighting").textContent = "Each signal is a percentile rank within the cohort (counts are log-damped so volume alone can't dominate). Hover a bar for the raw counts behind it.";
+  byId("stability").textContent = report.stability?.summary ?? "";
 
   const entries = report.engineers.map((engineer) => {
     const total = signals.reduce((sum, [key]) => {
@@ -124,9 +161,9 @@ function render(report) {
       if (!Number.isFinite(percentile) || percentile < 0 || percentile > 100) {
         throw new Error(`Invalid ${key} percentile for ${engineer.login}`);
       }
-      return sum + percentile;
+      return sum + percentile * weights[key];
     }, 0);
-    return { engineer, score: total / signals.length };
+    return { engineer, score: total / weightTotal };
   }).sort((a, b) => b.score - a.score || a.engineer.login.localeCompare(b.engineer.login)).slice(0, 5);
   if (!entries.length) throw new Error("The snapshot contains no ranked engineers");
 
@@ -174,5 +211,6 @@ try {
   render(await response.json());
 } catch (error) {
   console.error("Could not load the dashboard snapshot:", error);
-  byId("coverage").textContent = "The dashboard snapshot could not be loaded. Reload to try again.";
+  byId("coverage").hidden = false;
+  byId("coverage").textContent = "Couldn’t load the rankings. Reload to try again.";
 }
