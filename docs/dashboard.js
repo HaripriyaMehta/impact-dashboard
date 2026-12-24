@@ -237,7 +237,7 @@ document.querySelector("details.methodology")?.addEventListener("toggle", async 
     const css = Object.assign(document.createElement("link"), { rel: "stylesheet", href: `${KATEX}katex.min.css` });
     document.head.append(css);
     const { default: katex } = await import(`${KATEX}katex.mjs`);
-    for (const node of formulas) katex.render(node.dataset.tex, node, { throwOnError: false, displayMode: true });
+    for (const node of formulas) katex.render(node.dataset.tex, node, { throwOnError: false, displayMode: true, output: "html" });
   } catch {
     for (const node of formulas) node.textContent = node.dataset.tex;
   }

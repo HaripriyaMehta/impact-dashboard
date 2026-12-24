@@ -147,3 +147,4 @@ summary { cursor: pointer; font-weight: 650; color: var(--ink); }
 .formulas .katex-display { margin: 0; text-align: left; }
 .formulas .katex-display > .katex { text-align: left; }
 .formulas .where { display: block; font-size: .78rem; margin-top: 2px; }
+.formulas .tex.sub { font-size: .85rem; color: var(--muted); margin-top: 2px; }
